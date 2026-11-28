@@ -1,20 +1,20 @@
 /**
  * ────────────────────────────────────────────────────────────────
- * Code.gs · v26 · 2026-11-10
+ * Code.gs · v27 · 2026-11-28
  * ────────────────────────────────────────────────────────────────
  * 변경 이력 (최근 5건 — 전체는 docs-dev/spec/DECISIONS.md · git log)
+ *  v27   2026-11-28  보관함 공개 액션 album.get·album.photo · health 에 Archive.gs (D-092)
  *  v26   2026-11-10  지점 점수 스위치 SCORE_INPUT(끔·스태프·캠티·둘 다) · 캠티 기록 출처 · 진행자 역할(leaderRole) (D-090)
  *  v25   2026-11-07  다음 지점에 도착하면 머물던 지점은 완료(AUTO_COMPLETE_PREV) · 스태프 보드에 직전 지점 시각 (D-087)
  *  v25   2026-11-06  첫 기록 유지 — 같거나 앞선 상태면 손대지 않는다 · 완료 취소는 완료 시각을 지운다 (D-082)
  *  v24   2026-11-06  조원도 도착·완료(MEMBER_PROGRESS) · 낡은 화면은 앞으로만 · 쓴 뒤 다시 읽어 확인 (D-081·079)
- *  v23   2026-10-21  내 정보: 캠프 모드면 사본 토큰(campToken)을 건네 앱이 사본 경로로 옮긴다 (D-068)
  *
  * 버전: vN = GAS 배포 번호. vN.k = 서버는 vN 그대로 두고 앱·도구만 고친 k번째.
  *       — 는 버전 기록을 시작하기 전(v12 이전)의 변경.
  * 🔴 이 파일을 고치면 맨 위 줄(이름·버전·날짜)과 이력을 함께 고친다 (CLAUDE.md).
  * ────────────────────────────────────────────────────────────────
  */
-var VERSION_CODE = 'v26';   // 헤더의 버전과 같아야 한다. health 가 이 값을 알려 준다.
+var VERSION_CODE = 'v27';   // 헤더의 버전과 같아야 한다. health 가 이 값을 알려 준다.
 
 /**
  * Code.gs — 웹앱 진입점 및 라우팅
@@ -76,6 +76,7 @@ function doPost(e) {
  */
 function fileVersions_() {
   return {
+    'Archive.gs':    typeof VERSION_ARCHIVE    !== 'undefined' ? VERSION_ARCHIVE    : null,
     'Auth.gs':       typeof VERSION_AUTH       !== 'undefined' ? VERSION_AUTH       : null,
     'Code.gs':       typeof VERSION_CODE       !== 'undefined' ? VERSION_CODE       : null,
     'Journal.gs':    typeof VERSION_JOURNAL    !== 'undefined' ? VERSION_JOURNAL    : null,
@@ -96,6 +97,7 @@ function fileVersions_() {
  */
 function fileEnds_() {
   return {
+    'Archive.gs':    typeof END_ARCHIVE    !== 'undefined' ? END_ARCHIVE    : null,
     'Auth.gs':       typeof END_AUTH       !== 'undefined' ? END_AUTH       : null,
     'Code.gs':       typeof END_CODE       !== 'undefined' ? END_CODE       : null,
     'Journal.gs':    typeof END_JOURNAL    !== 'undefined' ? END_JOURNAL    : null,
@@ -107,7 +109,7 @@ function fileEnds_() {
 }
 
 /**
- * 배포 확인에서 볼 것. **비어 있으면** 일곱 파일이 모두 끝까지, 같은 버전으로 붙었다.
+ * 배포 확인에서 볼 것. **비어 있으면** 여덟 파일이 모두 끝까지, 같은 버전으로 붙었다.
  * 사람이 JSON 을 대조하지 않아도 되게 문장으로 준다.
  */
 function fileProblems_(versions, ends) {
@@ -133,6 +135,9 @@ function route_(action, body) {
     case 'bootstrap':      return bootstrap_();
     case 'auth.login':     return login_(body);
     case 'admin.login':    return adminLogin_(body);
+    // 보관함(D-092) — 로그인 없이 **키**로. 키는 메뉴가 만들고 끊는다(Archive.gs)
+    case 'album.get':      return albumGet_(body);
+    case 'album.photo':    return albumPhoto_(body);
 
     // ---- 참가자
     case 'me':             return meHandler_(body);
@@ -1234,4 +1239,4 @@ function configSet_(ctx, body) {
 }
 
 // 🔴 파일 끝 표시 (D-054) — **맨 마지막 줄로 둔다.** 이 줄까지 붙여넣어야 health 의 ends 에 버전이 뜬다.
-var END_CODE = 'v26';
+var END_CODE = 'v27';

@@ -1,5 +1,5 @@
 /**
- * GAS 모의 환경 — `gas/*.gs` 일곱 개를 Apps Script 처럼 **한 전역**에 올린다.
+ * GAS 모의 환경 — `gas/*.gs` 여덟 개를 Apps Script 처럼 **한 전역**에 올린다.
  *
  * 흉내 내는 것은 코드가 실제로 부르는 서비스뿐이다 (grep 으로 뽑은 목록).
  *   시트 = 메모리 2차원 배열. 값 메서드(getValues/setValues/appendRow/deleteRow …)만 진짜로 동작하고,
@@ -21,7 +21,7 @@ const crypto = require('crypto');
 
 const GAS_DIR = path.join(__dirname, '..', '..', 'gas');
 /** Apps Script 프로젝트의 파일 순서. 전역 초기화가 이 순서로 돈다. */
-const FILES = ['Sheets.gs', 'Auth.gs', 'Journal.gs', 'Code.gs', 'Setup.gs', 'MasterSync.gs', 'Mirror.gs'];
+const FILES = ['Sheets.gs', 'Auth.gs', 'Journal.gs', 'Code.gs', 'Setup.gs', 'MasterSync.gs', 'Mirror.gs', 'Archive.gs'];
 const ADMIN_PIN = '778899';
 const DRIVE_FOLDER = 'FOLDER_OK';
 
@@ -182,7 +182,8 @@ function load(opt) {
   const props = new Map(Object.entries(Object.assign({ ADMIN_PIN }, opt.props || {})));
   const cache = new Map();
   const FETCH = [];
-  const DRIVE = { files: [], trashed: [], copies: [] };
+  // photos: 사진 원본(id → {bytes, mime}) · missing: 지워진 파일 id (getFileById 가 던진다)
+  const DRIVE = { files: [], trashed: [], copies: [], photos: {}, missing: [] };
   const TRIGGERS = [];
   const answers = [];     // ui.prompt 응답 · ui.alert 버튼 — 테스트가 차례로 넣는다
 
@@ -270,16 +271,28 @@ function load(opt) {
         if (id !== DRIVE_FOLDER) throw new Error('폴더 없음: ' + id);
         return chain({
           getId: () => id,
-          createFile(b) {
-            const f = { id: 'FILE' + (DRIVE.files.length + 1), name: b.getName(), mime: b.getContentType(), bytes: b.getBytes().length };
+          /** createFile(blob) 또는 createFile(이름, 글, mime) — Apps Script 와 같은 두 꼴 */
+          createFile(b, content, mime) {
+            const isText = typeof b === 'string';
+            const f = isText
+              ? { id: 'FILE' + (DRIVE.files.length + 1), name: b, mime: mime || 'text/plain', bytes: Buffer.byteLength(String(content)), content: String(content) }
+              : { id: 'FILE' + (DRIVE.files.length + 1), name: b.getName(), mime: b.getContentType(), bytes: b.getBytes().length };
             DRIVE.files.push(f);
             return chain({ getId: () => f.id, getUrl: () => 'https://drive.google.com/file/d/' + f.id, setSharing() { f.shared = true; } });
           }
         });
       },
       getFileById(id) {
+        if (DRIVE.missing.indexOf(id) >= 0) throw new Error('문서가 없습니다: ' + id);
+        const made = DRIVE.files.find(f => f.id === id);
+        const photo = DRIVE.photos[id];
         return chain({
           getId: () => id,
+          getName: () => (made ? made.name : id),
+          isTrashed: () => DRIVE.trashed.indexOf(id) >= 0,
+          getSize: () => (photo ? photo.bytes.length : made ? made.bytes : 0),
+          getBlob: () => (photo ? blob(photo.bytes, photo.mime, id) : blob(made && made.content !== undefined ? made.content : '', made && made.mime)),
+          setContent(c) { if (made) { made.content = String(c); made.bytes = Buffer.byteLength(made.content); made.writes = (made.writes || 0) + 1; } return this; },
           setTrashed(t) { if (t) DRIVE.trashed.push(id); },
           makeCopy(name, folder) { const c = { id: 'COPY' + (DRIVE.copies.length + 1), name, from: id }; DRIVE.copies.push(c);
             return chain({ getId: () => c.id, getUrl: () => 'https://docs.google.com/spreadsheets/d/' + c.id, getName: () => name }); }
@@ -291,10 +304,12 @@ function load(opt) {
         const req = { url, method: (o && o.method) || 'get', headers: (o && o.headers) || {}, payload: o && o.payload };
         FETCH.push(req);
         const res = (opt.fetch && opt.fetch(url, o)) || {};
-        return { getResponseCode: () => (res.code || 200), getContentText: () => (res.body === undefined ? '[]' : res.body) };
+        return { getResponseCode: () => (res.code || 200), getContentText: () => (res.body === undefined ? '[]' : res.body),
+                 getContent: () => signed(toBuf(res.bytes || [])), getHeaders: () => (res.headers || {}) };
       }
     },
     ScriptApp: {
+      getOAuthToken: () => 'TOKEN-OWNER',
       getProjectTriggers: () => TRIGGERS.slice(),
       deleteTrigger: (t) => { const i = TRIGGERS.indexOf(t); if (i >= 0) TRIGGERS.splice(i, 1); },
       newTrigger(fn) {

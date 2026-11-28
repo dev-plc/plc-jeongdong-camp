@@ -9,20 +9,20 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+CiAgPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiM5ODQ1MzQiLz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmNmYyZWQiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiPgogICAgPHBhdGggZD0iTTEwIDQxVjIxbDE0LTkgMTQgOXYyMCIvPgogICAgPHBhdGggZD0iTTcgMjIgMjQgMTFsMTcgMTEiLz4KICAgIDxwYXRoIGQ9Ik0xOCA0MVYzMWE2IDYgMCAwIDEgMTIgMHYxMCIvPgogIDwvZz4KPC9zdmc+Cg==" type="image/svg+xml">
 
 <style>
 /*
    ────────────────────────────────────────────────────────────────
-    app.css · v26 · 2026-11-10
+    app.css · v27 · 2026-11-28
    ────────────────────────────────────────────────────────────────
     변경 이력 (최근 5건 — 전체는 docs-dev/spec/DECISIONS.md · git log)
+     v27   2026-11-28  캠프 보관함 — 폴라로이드 사진 벽·조별 기록·크게 보기 (D-092)
      v26   2026-11-10  지점 점수 칸(0~100)·⭐ 표시 (D-090)
      v25   2026-11-07  표로 보기: 머리 고정 · 조 칸 두 줄 · 상태와 시각 한 줄 (D-088)
      v25   2026-11-07  일지 검수 체크해서 골라 승인 (D-083) · 소식 없는 조 이름 단추·스크롤 (D-084) · 완료 대기 안내 (D-085)
      v23.9 2026-10-31  지점 칸 넷이 한 줄, 안 되면 둘씩 · 이름이 가운데서 안 갈라지게 (D-077)
-     v23.8 2026-10-31  지점별 도착·완료 한 줄씩 (D-076)
 
     버전: vN = GAS 배포 번호. vN.k = 서버는 vN 그대로 두고 앱·도구만 고친 k번째.
           — 는 버전 기록을 시작하기 전(v12 이전)의 변경.
@@ -897,6 +897,198 @@ body.is-present .award-grid { grid-template-columns: repeat(auto-fill, minmax(26
 body.is-present .award-photo figcaption { font-size: 18px; }
 body.is-present .view { max-width: 1100px; }
 
+/* ------------------------------------------------------------------ 📸 캠프 보관함 (album.html, D-092) */
+
+.album-page {
+  background-color: #ebe2d5;
+  background-image: radial-gradient(rgba(122, 55, 41, .07) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.album { max-width: 1120px; margin: 0 auto; padding: 16px 16px 48px; }
+.album-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.album-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.album-tab, .album-switch button {
+  appearance: none; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--line); background: var(--paper-2); color: var(--ink);
+  border-radius: 999px; padding: 8px 14px; min-height: 40px;
+}
+.album-tab.is-on, .album-switch button.is-on { background: var(--brick); border-color: var(--brick); color: #fff; }
+.album-one { margin: 0; font-family: var(--font-serif); font-size: 20px; font-weight: 700; }
+.album-switch { display: flex; gap: 6px; }
+
+.album-filters {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  background: rgba(255, 253, 250, .85); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 10px 12px; margin-bottom: 8px;
+}
+.album-filter { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); min-width: 0; }
+.album-filter select {
+  font: inherit; font-size: 15px; color: var(--ink); max-width: 46vw;
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: #fff; min-height: 38px;
+}
+.album-check { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: var(--warn); }
+.album-check input { width: 20px; height: 20px; accent-color: var(--warn); }
+.album-count { margin: 4px 2px 16px; font-size: 14px; color: var(--ink-2); }
+.album-empty { padding: 32px 8px; text-align: center; color: var(--ink-2); }
+
+/* 폴라로이드 — 흰 테두리, 아래가 두껍다. 살짝 기울고, 누르거나 올리면 바로 선다 */
+.album-wall {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 26px 18px; padding: 8px 4px;
+}
+@media (min-width: 720px) { .album-wall { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 32px 26px; } }
+.pol {
+  position: relative; display: block; width: 100%; min-width: 0;
+  appearance: none; border: 0; margin: 0; cursor: pointer; text-align: left; color: var(--ink); font: inherit;
+  background: #fff; padding: 9px 9px 0;
+  box-shadow: 0 2px 4px rgba(44, 35, 32, .12), 0 10px 22px rgba(44, 35, 32, .14);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.pol::before {               /* 테이프 */
+  content: ''; position: absolute; top: -10px; left: 50%; width: 58px; height: 20px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: rgba(255, 248, 220, .72); box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+.pol:hover, .pol:focus-visible {
+  transform: rotate(0deg) translateY(-4px) scale(1.03); z-index: 2;
+  box-shadow: 0 4px 8px rgba(44, 35, 32, .14), 0 18px 36px rgba(44, 35, 32, .2);
+}
+.pol:focus-visible { outline: 3px solid var(--brick-light); outline-offset: 3px; }
+.pol__photo { position: relative; display: block; aspect-ratio: 1 / 1; background: #e9e3dc; overflow: hidden; }
+.pol__photo img { width: 100%; height: 100%; object-fit: cover; }
+.pol__photo.is-missing::after,
+.lb__photo.is-missing::after {
+  content: '사진을 찾을 수 없습니다'; position: absolute; inset: 0;
+  display: grid; place-items: center; padding: 8px; text-align: center;
+  font-size: 13px; color: var(--ink-2);
+}
+.lb__photo.is-missing { position: relative; min-width: 240px; min-height: 180px; background: #2c2320; }
+.lb__photo.is-missing::after { color: #e9e3dc; }
+.pol__count {
+  position: absolute; right: 6px; bottom: 6px; padding: 0 7px; border-radius: 999px;
+  background: rgba(44, 35, 32, .7); color: #fff; font-size: 13px; line-height: 22px;
+}
+.pol__cap {
+  display: block; padding: 9px 2px 0;
+  font-family: 'Gaegu', var(--font-serif); font-size: 20px; font-weight: 700; line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.pol__meta { display: block; padding: 2px 2px 10px; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.pol__star {
+  position: absolute; top: -12px; right: -10px; z-index: 1;
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #ffe48a, #e8b330); color: #7a4b00;
+  font-size: 20px; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); transform: rotate(14deg);
+}
+.pol--memo { background: #fff4b0; padding: 16px 14px 0; }
+.pol--memo::before { background: rgba(255, 255, 255, .6); }
+.pol__memo {
+  display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: 7.5em; white-space: pre-line; overflow-wrap: anywhere;
+  font-family: 'Gaegu', var(--font-serif); font-size: 19px; line-height: 1.3;
+}
+.pol--memo .pol__cap { border-top: 1px dashed rgba(122, 75, 0, .25); margin-top: 8px; }
+
+/* 조별 기록 */
+.album-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+@media (max-width: 360px) { .album-teams { grid-template-columns: 1fr; } }
+.team-rec {
+  background: var(--paper-2); border-radius: var(--radius); box-shadow: var(--shadow);
+  border-top: 8px solid var(--team, var(--brick)); padding: 14px 16px 16px; min-width: 0;
+}
+.team-rec__head { display: flex; align-items: center; gap: 8px; }
+.team-rec__name { margin: 0; font-family: var(--font-serif); font-size: 20px; overflow-wrap: anywhere; }
+.team-rec__aud { font-size: 13px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; }
+.team-rec__medal { margin-left: auto; font-size: 26px; line-height: 1; }
+.team-rec__who { margin: 4px 0 10px; font-size: 14px; color: var(--ink-2); }
+.team-rec__route { list-style: none; margin: 0; padding: 0; counter-reset: stop; }
+.team-rec__stop {
+  position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px;
+  padding: 6px 0 6px 30px; border-bottom: 1px dashed var(--line); font-size: 14px;
+}
+.team-rec__stop::before {
+  counter-increment: stop; content: counter(stop);
+  position: absolute; left: 0; top: 7px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 13px; font-weight: 700;
+  background: var(--line); color: var(--ink-2);
+}
+.team-rec__stop.is-done::before { background: var(--team, var(--brick)); color: #fff; }
+.team-rec__stop span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.team-rec__total { margin: 10px 0 0; font-weight: 700; }
+.team-rec__score { margin: 4px 0 0; font-size: 14px; color: var(--warn); font-weight: 700; }
+.team-rec__pics { display: flex; flex-wrap: wrap; gap: 14px 10px; margin-top: 16px; padding-top: 6px; }
+.pol--small { width: 92px; padding: 5px 5px 0; }
+.pol--small::before { width: 34px; height: 12px; top: -6px; }
+.pol--small .pol__cap { font-size: 15px; padding: 5px 1px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pol--small .pol__star { width: 24px; height: 24px; font-size: 14px; top: -8px; right: -7px; }
+.pol--small .pol__count { display: none; }
+.team-rec__more { align-self: center; font-size: 14px; color: var(--ink-2); }
+
+/* 일정표 · 바닥글 · 안내 */
+.album-tl {
+  margin-top: 24px; background: var(--paper-2); border-radius: var(--radius-sm); border: 1px solid var(--line);
+  padding: 10px 14px;
+}
+.album-tl summary { cursor: pointer; font-weight: 700; }
+.album-tl ol { list-style: none; margin: 10px 0 0; padding: 0; }
+.album-tl li { display: flex; gap: 10px; padding: 4px 0; font-size: 14px; border-bottom: 1px dashed var(--line); }
+.album-tl small { color: var(--ink-2); font-size: 13px; }
+.album-tl__time { flex: 0 0 auto; min-width: 92px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.album-foot { margin: 20px 0 0; text-align: center; font-size: 13px; color: var(--ink-2); }
+.album-msg { max-width: 420px; margin: 48px auto; text-align: center; background: var(--paper-2); border-radius: var(--radius); padding: 28px 20px; box-shadow: var(--shadow); }
+.album-msg__icon { font-size: 40px; margin: 0; }
+.album-msg__title { font-family: var(--font-serif); font-size: 20px; margin: 8px 0; }
+.album-msg__body { color: var(--ink-2); margin: 0 0 14px; }
+
+/* 크게 보기 */
+body.lb-open { overflow: hidden; }
+.lb {
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column;
+  background: rgba(20, 16, 14, .94); color: #fff;
+}
+.lb__stage {
+  flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center;
+  padding: calc(52px + env(safe-area-inset-top)) 52px 12px;
+}
+.lb__photo { display: flex; max-width: 100%; max-height: 100%; }
+.lb__photo img {
+  max-width: 100%; max-height: calc(100vh - 260px); object-fit: contain;
+  background: #fff; padding: 8px; box-shadow: 0 10px 40px rgba(0, 0, 0, .5);
+}
+.lb__memo {
+  max-width: 560px; max-height: 100%; overflow: auto; background: #fff4b0; color: var(--ink);
+  padding: 22px 20px; white-space: pre-line; overflow-wrap: anywhere;
+  font-family: 'Gaegu', var(--font-serif); font-size: 22px; line-height: 1.35;
+}
+.lb__close, .lb__nav {
+  position: absolute; appearance: none; border: 0; cursor: pointer; color: #fff;
+  background: rgba(255, 255, 255, .14); border-radius: 50%; width: 44px; height: 44px;
+  display: grid; place-items: center; font-size: 22px; line-height: 1;
+}
+.lb__close { top: calc(8px + env(safe-area-inset-top)); right: 8px; }
+.lb__nav { top: 42%; font-size: 30px; }
+.lb__nav--prev { left: 4px; }
+.lb__nav--next { right: 4px; }
+.lb__info {
+  flex: 0 0 auto; max-height: 38vh; overflow: auto;
+  background: var(--paper-2); color: var(--ink);
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+}
+.lb__cap { margin: 0; font-family: 'Gaegu', var(--font-serif); font-size: 22px; font-weight: 700; line-height: 1.2; }
+.lb__star { color: var(--warn); font-family: var(--font-sans); font-size: 15px; }
+.lb__meta { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
+.lb__pos { float: right; font-variant-numeric: tabular-nums; }
+.lb__text { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+
+@media print {
+  .album-page { background: #fff; }
+  .album-page .appbar, .album-filters, .album-switch, .album-tabs, .lb, .album-count { display: none !important; }
+  .album-wall { grid-template-columns: repeat(3, 1fr); }
+  .pol, .team-rec { break-inside: avoid; box-shadow: 0 0 0 1px #ddd; }
+  .album-tl { display: block; }
+}
+
 </style>
 
 <style>
@@ -932,6 +1124,7 @@ body { padding-top: var(--demobar-h, 76px); }
   <span class="demobar__group">
     <button type="button" data-mode="participant">참가자 앱</button>
     <button type="button" data-mode="admin">운영 콘솔</button>
+    <button type="button" data-mode="album">보관함</button>
   </span>
   <span class="demobar__label">로그인 계정</span>
   <span class="demobar__group" id="personaGroup">
@@ -962,6 +1155,7 @@ body { padding-top: var(--demobar-h, 76px); }
 <nav class="tabbar" id="tabbar" hidden aria-label="주 메뉴"></nav>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="lightbox" class="lb" hidden role="dialog" aria-modal="true" aria-label="크게 보기"></div>
 
 <script>
 /* ============================================================
@@ -1583,6 +1777,35 @@ body { padding-top: var(--demobar-h, 76px); }
         syncPhotos(ja);
         return Object.assign({}, ja, { isMine: false, canEdit: true });
       }
+
+      // 보관함 (D-092) — 실제는 운영자 메뉴가 만든 스냅샷. 데모는 지금 가짜 데이터로 같은 모양을 만든다.
+      case 'album.get': {
+        if (body.key !== 'DEMO') return { __error: { code: 'FORBIDDEN', message: '닫혔거나 잘못된 보관함 링크입니다.' } };
+        return {
+          v: 1, title: CONFIG.CAMP_NAME, subtitle: CONFIG.CAMP_SUBTITLE, generatedAt: '2026-11-28T10:00:00+09:00',
+          checkpoints: CHECKPOINTS.map(function (c) { return { code: c.code, name: c.name, summary: c.summary }; }),
+          sessions: SESSIONS.filter(function (s) { return s.active; }).map(function (s) {
+            return {
+              label: s.label, date: s.date,
+              timeline: (TIMELINE[s.label] || []).map(function (x) { return { start: x.start, end: x.end, title: x.title, place: x.place }; }),
+              teams: TEAMS.filter(function (t) { return t.session === s.label; }).map(function (t) {
+                return { group: t.group, name: t.name, color: '', audience: t.audience, leaderName: t.leaderName,
+                         leaderRole: t.leaderRole, memberCount: t.memberCount, route: t.route, cells: t.cells };
+              }),
+              journals: journals.filter(function (j) { return j.session === s.label && j.status === '승인'; })
+                .sort(function (a, b) { return a.createdAt < b.createdAt ? -1 : 1; })
+                .map(function (j) {
+                  return { id: j.id, group: j.group, author: j.authorName, checkpoint: j.checkpoint, text: j.text,
+                           createdAt: j.createdAt,
+                           // src 는 데모 전용 — 실제 스냅샷엔 없고 화면이 드라이브 주소를 만든다
+                           photos: j.photos.map(function (p) { return { id: p.id, award: p.award, src: p.url }; }) };
+                })
+            };
+          })
+        };
+      }
+      case 'album.photo':
+        return { __error: { code: 'NOT_FOUND', message: '사진을 찾을 수 없습니다.' } };
 
       case 'admin.fee.board':
         return {
@@ -6366,6 +6589,564 @@ window.APP_CONFIG = {
 })();
 
 </script>
+<script>
+/**
+ * ────────────────────────────────────────────────────────────────
+ * album.js · v27 · 2026-11-28
+ * ────────────────────────────────────────────────────────────────
+ * 변경 이력 (최근 5건 — 전체는 docs-dev/spec/DECISIONS.md · git log)
+ *  v27   2026-11-28  캠프 보관함 — 폴라로이드 사진 벽 · 조별 기록 · 크게 보기 · 사진 대체 경로 (D-092)
+ *
+ * 버전: vN = GAS 배포 번호. vN.k = 서버는 vN 그대로 두고 앱·도구만 고친 k번째.
+ * 🔴 이 파일을 고치면 맨 위 줄(이름·버전·날짜)과 이력을 함께 고친다 (CLAUDE.md).
+ * ────────────────────────────────────────────────────────────────
+ */
+
+/**
+ * album.js — 캠프 보관함 화면 (album.html, D-092)
+ *
+ * 링크 `album.html#k=<키>` 로 연다. 로그인도 Supabase 도 쓰지 않는다 — 서버(GAS)의 `album.get` 하나.
+ * 키는 해시(#)에 있어 서버·Cloudflare 로그와 Referer 에 남지 않는다.
+ *
+ * 사진: 먼저 드라이브 썸네일 주소로 바로 띄우고, 못 읽으면(드라이브 공유가 좁혀진 경우) 그 사진만
+ * `album.photo` 로 받아 data URL 로 바꾼다. 그것도 안 되면 "사진을 찾을 수 없습니다".
+ *
+ * 🔴 글·이름은 전부 esc() 를 거친다. 일지 글은 참가자가 쓴 것이다.
+ */
+(function (global) {
+  'use strict';
+
+  var CFG = global.APP_CONFIG || {};
+  var PROXY_CONCURRENCY = 3;
+
+  var state = {
+    key: '',
+    data: null,
+    session: 0,
+    view: 'wall',       // 'wall' | 'teams'
+    group: '',
+    cp: '',
+    star: false,
+    lb: null            // { list, index, opener }
+  };
+
+  // ---------------------------------------------------------------- 작은 도구
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function keyFromHash() {
+    var m = /(?:^#|[#&])k=([0-9A-Za-z_-]+)/.exec(global.location.hash || '');
+    return m ? m[1] : '';
+  }
+
+  /** 서버 시각 문자열('2026-10-31T13:10:00+09:00')에서 그대로 꺼낸다 — 기기 시간대와 무관하게 서울 시각. */
+  function hm(iso) { var m = /T(\d{2}:\d{2})/.exec(String(iso || '')); return m ? m[1] : ''; }
+  function md(iso) { var m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? m[1] + '.' + m[2] : ''; }
+  function minutesBetween(a, b) {
+    var x = new Date(a).getTime(), y = new Date(b).getTime();
+    return (isNaN(x) || isNaN(y)) ? null : Math.round((y - x) / 60000);
+  }
+  function durText(min) {
+    var h = Math.floor(min / 60), m = min % 60;
+    return (h ? h + '시간 ' : '') + m + '분';
+  }
+
+  /** 카드 기울기 −3°~3° — 일지ID 에서 계산하므로 열 때마다 같다. */
+  function tilt(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return ((Math.abs(h) % 61) - 30) / 10;
+  }
+
+  /** 조 색은 #rgb·#rrggbb·영문 이름만 받는다(스타일 속성에 그대로 들어간다). */
+  function safeColor(c) {
+    c = String(c || '').trim();
+    return /^#[0-9a-f]{3,8}$/i.test(c) || /^[a-z]{3,20}$/i.test(c) ? c : '';
+  }
+
+  function photoUrl(id, size) {
+    return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + size;
+  }
+
+  function session() { return state.data.sessions[state.session] || { teams: [], journals: [], timeline: [] }; }
+
+  function cpName(code) {
+    var cps = state.data.checkpoints || [];
+    for (var i = 0; i < cps.length; i++) if (cps[i].code === code) return cps[i].name || code;
+    return code || '';
+  }
+
+  function teamOf(group) {
+    var ts = session().teams;
+    for (var i = 0; i < ts.length; i++) if (ts[i].group === group) return ts[i];
+    return null;
+  }
+
+  /** "1조 독수리". 조이름이 이미 "1조 …" 로 시작하면 그대로(겹쳐 쓰지 않는다). */
+  function teamLabel(group) {
+    var t = teamOf(group);
+    if (t && t.name && t.name !== group) return t.name.indexOf(group) === 0 ? t.name : group + ' ' + t.name;
+    return group || '';
+  }
+
+  // ---------------------------------------------------------------- 기록 계산
+
+  /**
+   * 첫 지점 도착 → 마지막 지점 완료. **코스 전부 완료한 조만** — 콘솔 시상(admin.js timeRanking)과 같은 식.
+   */
+  function teamTime(t) {
+    var first = '', last = '', done = 0;
+    (t.route || []).forEach(function (code) {
+      var c = (t.cells || {})[code] || {};
+      if (c.status === '완료') done++;
+      if (c.arrivedAt && (!first || c.arrivedAt < first)) first = c.arrivedAt;
+      if (c.completedAt && c.completedAt > last) last = c.completedAt;
+    });
+    var ok = t.route && t.route.length > 0 && done === t.route.length && first && last;
+    var min = ok ? minutesBetween(first, last) : null;
+    return { min: (min !== null && min >= 0) ? min : null, done: done, total: (t.route || []).length };
+  }
+
+  /** 소요 시간 순위 { 조: 순위 }. 같은 시간은 같은 순위(콘솔 withRanks 와 같다). */
+  function ranks(teams) {
+    var list = teams.map(function (t) { return { group: t.group, min: teamTime(t).min }; })
+      .filter(function (x) { return x.min !== null; })
+      .sort(function (a, b) { return a.min - b.min; });
+    var out = {}, rank = 0, prev = null;
+    list.forEach(function (x, i) {
+      if (prev === null || x.min !== prev) { rank = i + 1; prev = x.min; }
+      out[x.group] = rank;
+    });
+    return out;
+  }
+
+  function scoreSum(t) {
+    var sum = 0, n = 0;
+    (t.route || []).forEach(function (code) {
+      var c = (t.cells || {})[code];
+      if (c && typeof c.score === 'number') { sum += c.score; n++; }
+    });
+    return n ? { sum: sum, n: n } : null;
+  }
+
+  /** 일지 → 카드 목록. 사진마다 한 장, 사진 없는 글은 메모지 한 장. */
+  function items() {
+    var out = [];
+    session().journals.forEach(function (j) {
+      var base = { journal: j, group: j.group, cp: j.checkpoint, when: j.createdAt, author: j.author, text: j.text };
+      if (j.photos && j.photos.length) {
+        j.photos.forEach(function (ph, k) {
+          out.push(Object.assign({}, base, { photo: ph, award: !!ph.award, key: j.id + ':' + k, n: k + 1, of: j.photos.length }));
+        });
+      } else {
+        out.push(Object.assign({}, base, { photo: null, award: false, key: j.id, n: 0, of: 0 }));
+      }
+    });
+    return out;
+  }
+
+  function filtered() {
+    return items().filter(function (it) {
+      if (state.group && it.group !== state.group) return false;
+      if (state.cp && it.cp !== state.cp) return false;
+      if (state.star && !it.award) return false;
+      return true;
+    });
+  }
+
+  // ---------------------------------------------------------------- 사진 (대체 경로)
+
+  var proxyCache = {};
+  var queue = [];
+  var active = 0;
+
+  function viaProxy(id, size) {
+    var k = id + '@' + size;
+    if (!proxyCache[k]) {
+      proxyCache[k] = new Promise(function (resolve, reject) {
+        queue.push({ id: id, size: size, resolve: resolve, reject: reject });
+        pump();
+      });
+    }
+    return proxyCache[k];
+  }
+
+  function pump() {
+    while (active < PROXY_CONCURRENCY && queue.length) start(queue.shift());
+  }
+
+  function start(job) {
+    active++;
+    global.API.call('album.photo', { key: state.key, id: job.id, size: job.size }, { anonymous: true })
+      .then(function (d) {
+        if (!d || !d.dataBase64) throw new Error('empty');
+        job.resolve('data:' + (d.mime || 'image/jpeg') + ';base64,' + d.dataBase64);
+      })
+      .catch(function (e) { job.reject(e); })
+      .then(function () { active--; pump(); });
+  }
+
+  function markMissing(img) {
+    var box = img.parentNode;
+    img.hidden = true;
+    if (box) box.classList.add('is-missing');
+  }
+
+  /** 문서 전체에서 사진 오류를 잡는다(error 는 버블되지 않아 capture 로). */
+  function onImgError(e) {
+    var img = e.target;
+    if (!img || img.tagName !== 'IMG' || !img.hasAttribute('data-photo')) return;
+    if (img.getAttribute('data-tried') === 'proxy') { markMissing(img); return; }
+    img.setAttribute('data-tried', 'proxy');
+    viaProxy(img.getAttribute('data-photo'), Number(img.getAttribute('data-size')) || 800)
+      .then(function (src) { img.src = src; }, function () { markMissing(img); });
+  }
+
+  /** ph.src 는 데모 전용(가짜 사진). 실제 스냅샷엔 없고 드라이브 주소를 만든다. */
+  function imgHtml(ph, size, alt, eager) {
+    var id = ph.id;
+    return '<img src="' + esc(ph.src || photoUrl(id, size)) + '" data-photo="' + esc(id) + '" data-size="' + size + '"' +
+      ' alt="' + esc(alt) + '"' + (eager ? '' : ' loading="lazy"') + ' decoding="async">';
+  }
+
+  // ---------------------------------------------------------------- 그리기
+
+  function root() { return document.getElementById('album') || document.getElementById('view'); }
+
+  function paintMessage(icon, title, body, retry) {
+    root().innerHTML =
+      '<section class="album-msg">' +
+        '<p class="album-msg__icon" aria-hidden="true">' + icon + '</p>' +
+        '<h2 class="album-msg__title">' + esc(title) + '</h2>' +
+        '<p class="album-msg__body">' + esc(body) + '</p>' +
+        (retry ? '<button type="button" class="btn btn--primary" data-act="retry">다시 시도</button>' : '') +
+      '</section>';
+  }
+
+  function paint() {
+    var d = state.data;
+    var s = session();
+    var t = $('#albumTitle');
+    if (t && d.title) t.textContent = d.title;
+
+    var tabs = d.sessions.length > 1
+      ? '<nav class="album-tabs" aria-label="회차">' + d.sessions.map(function (x, i) {
+          return '<button type="button" class="album-tab' + (i === state.session ? ' is-on' : '') + '" data-session="' + i + '"' +
+            ' aria-pressed="' + (i === state.session) + '">' + esc(x.label) + '</button>';
+        }).join('') + '</nav>'
+      : '<p class="album-one">' + esc(s.label) + '</p>';
+
+    var switcher =
+      '<div class="album-switch" role="group" aria-label="보기">' +
+        '<button type="button" data-view="wall" class="' + (state.view === 'wall' ? 'is-on' : '') + '" aria-pressed="' + (state.view === 'wall') + '">📸 사진 벽</button>' +
+        '<button type="button" data-view="teams" class="' + (state.view === 'teams' ? 'is-on' : '') + '" aria-pressed="' + (state.view === 'teams') + '">🧭 조별 기록</button>' +
+      '</div>';
+
+    root().innerHTML =
+      '<section class="album-head">' + tabs + switcher + '</section>' +
+      (state.view === 'wall' ? wallHtml() : teamsHtml()) +
+      timelineHtml(s) +
+      '<p class="album-foot">' + esc((d.subtitle ? d.subtitle + ' · ' : '') + '만든 때 ' + md(d.generatedAt) + ' ' + hm(d.generatedAt)) + '</p>';
+  }
+
+  function filtersHtml(all) {
+    var s = session();
+    var groups = [];
+    all.forEach(function (it) { if (groups.indexOf(it.group) < 0) groups.push(it.group); });
+    s.teams.forEach(function (t) { if (groups.indexOf(t.group) < 0) groups.push(t.group); });
+    groups.sort(function (a, b) { return (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0) || (a < b ? -1 : a > b ? 1 : 0); });
+    var cps = [];
+    all.forEach(function (it) { if (it.cp && cps.indexOf(it.cp) < 0) cps.push(it.cp); });
+    var order = (state.data.checkpoints || []).map(function (c) { return c.code; });
+    cps.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+
+    return '<section class="album-filters">' +
+      '<label class="album-filter"><span>조</span><select data-filter="group">' +
+        '<option value="">전체</option>' +
+        groups.map(function (g) {
+          return '<option value="' + esc(g) + '"' + (g === state.group ? ' selected' : '') + '>' + esc(teamLabel(g)) + '</option>';
+        }).join('') +
+      '</select></label>' +
+      '<label class="album-filter"><span>지점</span><select data-filter="cp">' +
+        '<option value="">전체</option>' +
+        cps.map(function (c) {
+          return '<option value="' + esc(c) + '"' + (c === state.cp ? ' selected' : '') + '>' + esc(cpName(c)) + '</option>';
+        }).join('') +
+      '</select></label>' +
+      '<label class="album-check"><input type="checkbox" data-filter="star"' + (state.star ? ' checked' : '') + '> ★ 수상만</label>' +
+    '</section>';
+  }
+
+  function polHtml(it, idx, small) {
+    var label = teamLabel(it.group) + (it.cp ? ' · ' + cpName(it.cp) : '');
+    var meta = md(it.when) + ' ' + hm(it.when) + (it.author ? ' · ' + it.author : '');
+    var star = it.award ? '<span class="pol__star" aria-label="수상작">★</span>' : '';
+    var more = it.of > 1 ? '<span class="pol__count">' + it.n + '/' + it.of + '</span>' : '';
+    var inner = it.photo
+      ? '<span class="pol__photo">' + imgHtml(it.photo, 800, label, false) + more + '</span>'
+      : '<span class="pol__memo">' + esc(it.text) + '</span>';
+    return '<button type="button" class="pol' + (it.photo ? '' : ' pol--memo') + (small ? ' pol--small' : '') + '"' +
+      ' data-open="' + idx + '" style="--tilt:' + tilt(it.key) + 'deg">' +
+      star + inner +
+      '<span class="pol__cap">' + esc(label) + '</span>' +
+      (small ? '' : '<span class="pol__meta">' + esc(meta) + '</span>') +
+    '</button>';
+  }
+
+  function wallHtml() {
+    var all = items();
+    var list = filtered();
+    var photos = list.filter(function (it) { return it.photo; }).length;
+    var body = list.length
+      ? '<div class="album-wall" data-list="wall">' + list.map(function (it, i) { return polHtml(it, i, false); }).join('') + '</div>'
+      : '<p class="album-empty">' + (all.length ? '고른 조건에 맞는 사진이 없습니다.' : '이 회차에는 승인된 탐험일지가 없습니다.') + '</p>';
+    return filtersHtml(all) +
+      '<p class="album-count">사진 ' + photos + '장 · 글 ' + uniqueJournals(list) + '편</p>' + body;
+  }
+
+  function uniqueJournals(list) {
+    var seen = {};
+    list.forEach(function (it) { seen[it.journal.id] = true; });
+    return Object.keys(seen).length;
+  }
+
+  function teamsHtml() {
+    var s = session();
+    if (!s.teams.length) return '<p class="album-empty">이 회차의 조 기록이 없습니다.</p>';
+    var rk = ranks(s.teams);
+    var all = items();
+    var teams = s.teams.slice().sort(function (a, b) {
+      return (parseInt(a.group, 10) || 0) - (parseInt(b.group, 10) || 0) || (a.group < b.group ? -1 : a.group > b.group ? 1 : 0);
+    });
+    return '<div class="album-teams">' + teams.map(function (t) { return teamHtml(t, rk[t.group], all); }).join('') + '</div>';
+  }
+
+  function medal(rank) {
+    return rank === 1 ? '🥇 1위' : rank === 2 ? '🥈 2위' : rank === 3 ? '🥉 3위' : rank + '위';
+  }
+
+  function teamHtml(t, rank, all) {
+    var tm = teamTime(t);
+    var color = safeColor(t.color);
+    var who = (t.leaderName ? (t.leaderRole || '조장') + ' ' + t.leaderName + ' · ' : '') + (t.memberCount || 0) + '명';
+    var route = (t.route || []).map(function (code) {
+      var c = (t.cells || {})[code] || {};
+      var line;
+      if (c.arrivedAt && c.completedAt) {
+        var stay = minutesBetween(c.arrivedAt, c.completedAt);
+        line = hm(c.arrivedAt) + ' → ' + hm(c.completedAt) + (stay !== null && stay >= 0 ? ' · ' + stay + '분' : '');
+      } else if (c.arrivedAt) {
+        line = hm(c.arrivedAt) + ' 도착';
+      } else {
+        line = '기록 없음';
+      }
+      var score = typeof c.score === 'number' ? ' · ⭐ ' + c.score + '점' : '';
+      return '<li class="team-rec__stop' + (c.status === '완료' ? ' is-done' : '') + '">' +
+        '<b>' + esc(cpName(code)) + '</b><span>' + esc(line + score) + '</span></li>';
+    }).join('');
+    var total = tm.min !== null
+      ? '⏱ 소요 ' + durText(tm.min) + (rank ? ' · ' + medal(rank) : '')
+      : '코스 ' + tm.done + '/' + tm.total + '곳 완료 — 순위에 없음';
+    var sc = scoreSum(t);
+    var mine = [];
+    all.forEach(function (it, i) { if (it.group === t.group && it.photo) mine.push(i); });
+    var pics = mine.length
+      ? '<div class="team-rec__pics" data-list="team" data-group="' + esc(t.group) + '">' +
+          mine.slice(0, 8).map(function (i, k) { return polHtml(all[i], k, true); }).join('') +
+          (mine.length > 8 ? '<span class="team-rec__more">+' + (mine.length - 8) + '</span>' : '') +
+        '</div>'
+      : '';
+    return '<article class="team-rec"' + (color ? ' style="--team:' + color + '"' : '') + '>' +
+      '<header class="team-rec__head">' +
+        '<h3 class="team-rec__name">' + esc(teamLabel(t.group)) + '</h3>' +
+        (t.audience ? '<span class="team-rec__aud">' + esc(t.audience) + '</span>' : '') +
+        (rank && rank <= 3 && tm.min !== null ? '<span class="team-rec__medal">' + medal(rank).split(' ')[0] + '</span>' : '') +
+      '</header>' +
+      '<p class="team-rec__who">' + esc(who) + '</p>' +
+      '<ol class="team-rec__route">' + route + '</ol>' +
+      '<p class="team-rec__total">' + esc(total) + '</p>' +
+      (sc ? '<p class="team-rec__score">⭐ 점수 합계 ' + sc.sum + '점 · ' + sc.n + '곳</p>' : '') +
+      pics +
+    '</article>';
+  }
+
+  function timelineHtml(s) {
+    if (!s.timeline || !s.timeline.length) return '';
+    return '<details class="album-tl"><summary>🗓 그날 일정표</summary><ol>' +
+      s.timeline.map(function (x) {
+        return '<li><span class="album-tl__time">' + esc(x.start + (x.end ? '–' + x.end : '')) + '</span>' +
+          '<span>' + esc(x.title) + (x.place ? ' <small>' + esc(x.place) + '</small>' : '') + '</span></li>';
+      }).join('') + '</ol></details>';
+  }
+
+  // ---------------------------------------------------------------- 크게 보기
+
+  function lbList(from) {
+    var holder = from.closest('[data-list]');
+    if (holder && holder.getAttribute('data-list') === 'team') {
+      var g = holder.getAttribute('data-group');
+      return items().filter(function (it) { return it.group === g && it.photo; });
+    }
+    return filtered();
+  }
+
+  function openLightbox(list, index, opener) {
+    state.lb = { list: list, index: index, opener: opener };
+    var box = $('#lightbox');
+    box.hidden = false;
+    document.body.classList.add('lb-open');
+    paintLightbox();
+    var close = $('.lb__close', box);
+    if (close) close.focus();
+  }
+
+  function closeLightbox() {
+    var box = $('#lightbox');
+    if (!state.lb) return;
+    var opener = state.lb.opener;
+    state.lb = null;
+    box.hidden = true;
+    box.innerHTML = '';
+    document.body.classList.remove('lb-open');
+    if (opener && document.body.contains(opener)) opener.focus();
+  }
+
+  function stepLightbox(d) {
+    if (!state.lb) return;
+    var n = state.lb.list.length;
+    state.lb.index = (state.lb.index + d + n) % n;
+    paintLightbox();
+  }
+
+  function paintLightbox() {
+    var lb = state.lb;
+    var it = lb.list[lb.index];
+    var label = teamLabel(it.group) + (it.cp ? ' · ' + cpName(it.cp) : '');
+    var stage = it.photo
+      ? '<div class="lb__photo">' + imgHtml(it.photo, 1600, label, true) + '</div>'
+      : '<div class="lb__memo">' + esc(it.text) + '</div>';
+    var nav = lb.list.length > 1
+      ? '<button type="button" class="lb__nav lb__nav--prev" data-lb="prev" aria-label="이전">‹</button>' +
+        '<button type="button" class="lb__nav lb__nav--next" data-lb="next" aria-label="다음">›</button>'
+      : '';
+    $('#lightbox').innerHTML =
+      '<button type="button" class="lb__close" data-lb="close" aria-label="닫기">✕</button>' +
+      '<div class="lb__stage">' + stage + '</div>' + nav +
+      '<div class="lb__info">' +
+        '<p class="lb__cap">' + (it.award ? '<span class="lb__star">★ 수상작</span> ' : '') + esc(label) + '</p>' +
+        '<p class="lb__meta">' + esc(md(it.when) + ' ' + hm(it.when) + (it.author ? ' · ' + it.author : '') +
+          (it.of > 1 ? ' · 사진 ' + it.n + '/' + it.of : '')) +
+          ' <span class="lb__pos">' + (lb.index + 1) + ' / ' + lb.list.length + '</span></p>' +
+        (it.photo && it.text ? '<p class="lb__text">' + esc(it.text) + '</p>' : '') +
+      '</div>';
+  }
+
+  // ---------------------------------------------------------------- 이벤트
+
+  function onClick(e) {
+    var t = e.target;
+    var b;
+    if ((b = t.closest('[data-lb]'))) {
+      var a = b.getAttribute('data-lb');
+      if (a === 'close') closeLightbox(); else stepLightbox(a === 'next' ? 1 : -1);
+      return;
+    }
+    // 사진 밖(어두운 바탕)을 누르면 닫는다
+    if (state.lb && (t.id === 'lightbox' || t.classList.contains('lb__stage'))) { closeLightbox(); return; }
+    if ((b = t.closest('[data-open]'))) {
+      openLightbox(lbList(b), Number(b.getAttribute('data-open')), b);
+      return;
+    }
+    if ((b = t.closest('[data-session]'))) {
+      state.session = Number(b.getAttribute('data-session'));
+      state.group = ''; state.cp = ''; state.star = false;
+      paint();
+      return;
+    }
+    if ((b = t.closest('[data-view]'))) {
+      state.view = b.getAttribute('data-view');
+      paint();
+      return;
+    }
+    if (t.closest('[data-act="retry"]')) load();
+  }
+
+  function onChange(e) {
+    var f = e.target.getAttribute && e.target.getAttribute('data-filter');
+    if (!f) return;
+    if (f === 'star') state.star = e.target.checked;
+    else state[f] = e.target.value;
+    paint();
+  }
+
+  function onKey(e) {
+    if (!state.lb) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepLightbox(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stepLightbox(-1); }
+  }
+
+  var touchX = null;
+  function onTouchStart(e) { if (state.lb && e.touches.length === 1) touchX = e.touches[0].clientX; }
+  function onTouchEnd(e) {
+    if (!state.lb || touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 50) stepLightbox(dx < 0 ? 1 : -1);
+  }
+
+  // ---------------------------------------------------------------- 시작
+
+  function load() {
+    state.key = CFG.ALBUM_KEY || keyFromHash();
+    if (!state.key) {
+      paintMessage('🔗', '보관함 링크로 열어 주세요', '운영진이 나눠 준 보관함 링크(주소 끝에 #k=…)로 들어와야 보입니다.', false);
+      return;
+    }
+    root().innerHTML = '<p class="loading">보관함을 여는 중…</p>';
+    global.API.call('album.get', { key: state.key }, { anonymous: true }).then(function (data) {
+      if (!data || !data.sessions || !data.sessions.length) {
+        paintMessage('🗂', '보관함이 비어 있습니다', '운영진에게 문의해 주세요.', false);
+        return;
+      }
+      state.data = data;
+      state.session = 0;
+      paint();
+    }, function (err) {
+      var code = err && err.code;
+      if (code === 'FORBIDDEN') {
+        paintMessage('🔒', '닫혔거나 잘못된 보관함 링크입니다', '운영진에게 새 링크를 받아 주세요.', false);
+      } else if (code === 'NOT_FOUND') {
+        paintMessage('🗂', '보관함 자료를 찾지 못했습니다', (err && err.message) || '운영진에게 문의해 주세요.', false);
+      } else {
+        paintMessage('📶', '보관함을 열지 못했습니다', (err && err.message) || '잠시 뒤 다시 시도해 주세요.', true);
+      }
+    });
+  }
+
+  function init() {
+    document.addEventListener('click', onClick);
+    document.addEventListener('change', onChange);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('error', onImgError, true);
+    document.addEventListener('touchstart', onTouchStart, { passive: true });
+    document.addEventListener('touchend', onTouchEnd);
+    global.addEventListener('hashchange', function () { if (keyFromHash() !== state.key) load(); });
+    load();
+  }
+
+  global.Album = { teamTime: teamTime, ranks: ranks, tilt: tilt, safeColor: safeColor, esc: esc };
+
+  window.__DEMO_APPS['album'] = init;
+})(window);
+
+</script>
 
 <script>
 /* ---- 데모 셸: 모드/계정 전환 ---- */
@@ -6405,12 +7186,22 @@ window.APP_CONFIG = {
     });
   });
 
-  document.getElementById('personaGroup').hidden = (mode === 'admin');
-  bar.querySelector('.demobar__label').hidden = (mode === 'admin');
+  document.getElementById('personaGroup').hidden = (mode !== 'participant');
+  bar.querySelector('.demobar__label').hidden = (mode !== 'participant');
 
   note.textContent = (mode === 'admin')
     ? '운영 콘솔 데모입니다. PIN 은 000000. 실제 데이터는 저장되지 않고 새로고침하면 초기화됩니다.'
-    : '이름·연락처는 아무 값이나 넣어도 들어갑니다(뒷자리는 숫자 4자리). 실제 데이터는 저장되지 않습니다.';
+    : (mode === 'album')
+      ? '보관함 데모 — 가짜 데이터입니다. 실제 보관함은 운영자가 시트 메뉴로 만든 링크(album.html#k=…)로 엽니다.'
+      : '이름·연락처는 아무 값이나 넣어도 들어갑니다(뒷자리는 숫자 4자리). 실제 데이터는 저장되지 않습니다.';
+
+  // 보관함 모드: 탭바 없이 album.js 가 #view 에 그린다. 키는 데모 고정값.
+  if (mode === 'album') {
+    window.APP_CONFIG.ALBUM_KEY = 'DEMO';
+    document.body.classList.add('album-page');
+    document.getElementById('view').className = 'album';
+    document.getElementById('brandSub').textContent = 'PLC 정동 가을캠프 · 보관함';
+  }
 
   // 데모바 높이만큼 본문을 내린다(줄바꿈되는 경우까지 맞춘다).
   function syncBarHeight() {
@@ -6420,7 +7211,7 @@ window.APP_CONFIG = {
   window.addEventListener('resize', syncBarHeight);
 
   // 탭바 구성은 모드마다 다르다.
-  var tabs = (mode === 'admin')
+  var tabs = (mode === 'album') ? [] : (mode === 'admin')
     ? [['review', '✅', '일지 검수'], ['notice', '📢', '공지'], ['progress', '🧭', '진행 현황'],
        ['awards', '🏆', '시상'], ['fee', '💳', '회비'], ['settings', '⚙️', '설정']]
     : [['home', '🏛', '홈'], ['course', '🧭', '코스'], ['journal', '📓', '탐험일지'], ['me', '👤', '내 정보']];

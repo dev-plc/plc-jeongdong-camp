@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
  * ────────────────────────────────────────────────────────────────
- * stamp-assets.js · v15 · 2026-09-26
+ * stamp-assets.js · v27 · 2026-11-28
  * ────────────────────────────────────────────────────────────────
  * 변경 이력 (최근 5건 — 전체는 docs-dev/spec/DECISIONS.md · git log)
+ *  v27   2026-11-28  보관함 화면(album.html)도 스탬프 (D-092)
  *  v15   2026-09-26  파일 버전 표시 시작
  *  —     2026-09-17  자산 주소에 내용 해시를 붙여 브라우저 캐시를 깬다
  *
@@ -41,7 +42,7 @@ const ROOT = path.join(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
 
 /** 스탬프를 붙일 HTML. demo.html 은 자산을 통째로 품고 있어 대상이 아니다. */
-const PAGES = ['index.html', 'admin.html'];
+const PAGES = ['index.html', 'admin.html', 'album.html'];
 
 /** 로컬 자산을 가리키는 href/src. 외부 주소(https://…)와 data: 는 건드리지 않는다. */
 const REF = /(\b(?:href|src)=")(\.\/[^"?#]+)(\?v=[0-9a-f]+)?(#[^"]*)?(")/g;
