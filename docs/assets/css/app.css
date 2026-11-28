@@ -1,13 +1,13 @@
 /*
    ────────────────────────────────────────────────────────────────
-    app.css · v26 · 2026-11-10
+    app.css · v27 · 2026-11-28
    ────────────────────────────────────────────────────────────────
     변경 이력 (최근 5건 — 전체는 docs-dev/spec/DECISIONS.md · git log)
+     v27   2026-11-28  캠프 보관함 — 폴라로이드 사진 벽·조별 기록·크게 보기 (D-092)
      v26   2026-11-10  지점 점수 칸(0~100)·⭐ 표시 (D-090)
      v25   2026-11-07  표로 보기: 머리 고정 · 조 칸 두 줄 · 상태와 시각 한 줄 (D-088)
      v25   2026-11-07  일지 검수 체크해서 골라 승인 (D-083) · 소식 없는 조 이름 단추·스크롤 (D-084) · 완료 대기 안내 (D-085)
      v23.9 2026-10-31  지점 칸 넷이 한 줄, 안 되면 둘씩 · 이름이 가운데서 안 갈라지게 (D-077)
-     v23.8 2026-10-31  지점별 도착·완료 한 줄씩 (D-076)
 
     버전: vN = GAS 배포 번호. vN.k = 서버는 vN 그대로 두고 앱·도구만 고친 k번째.
           — 는 버전 기록을 시작하기 전(v12 이전)의 변경.
@@ -881,3 +881,195 @@ body.is-present .award .card__title { font-size: 24px; }
 body.is-present .award-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 body.is-present .award-photo figcaption { font-size: 18px; }
 body.is-present .view { max-width: 1100px; }
+
+/* ------------------------------------------------------------------ 📸 캠프 보관함 (album.html, D-092) */
+
+.album-page {
+  background-color: #ebe2d5;
+  background-image: radial-gradient(rgba(122, 55, 41, .07) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.album { max-width: 1120px; margin: 0 auto; padding: 16px 16px 48px; }
+.album-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.album-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.album-tab, .album-switch button {
+  appearance: none; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--line); background: var(--paper-2); color: var(--ink);
+  border-radius: 999px; padding: 8px 14px; min-height: 40px;
+}
+.album-tab.is-on, .album-switch button.is-on { background: var(--brick); border-color: var(--brick); color: #fff; }
+.album-one { margin: 0; font-family: var(--font-serif); font-size: 20px; font-weight: 700; }
+.album-switch { display: flex; gap: 6px; }
+
+.album-filters {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  background: rgba(255, 253, 250, .85); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 10px 12px; margin-bottom: 8px;
+}
+.album-filter { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); min-width: 0; }
+.album-filter select {
+  font: inherit; font-size: 15px; color: var(--ink); max-width: 46vw;
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: #fff; min-height: 38px;
+}
+.album-check { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: var(--warn); }
+.album-check input { width: 20px; height: 20px; accent-color: var(--warn); }
+.album-count { margin: 4px 2px 16px; font-size: 14px; color: var(--ink-2); }
+.album-empty { padding: 32px 8px; text-align: center; color: var(--ink-2); }
+
+/* 폴라로이드 — 흰 테두리, 아래가 두껍다. 살짝 기울고, 누르거나 올리면 바로 선다 */
+.album-wall {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 26px 18px; padding: 8px 4px;
+}
+@media (min-width: 720px) { .album-wall { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 32px 26px; } }
+.pol {
+  position: relative; display: block; width: 100%; min-width: 0;
+  appearance: none; border: 0; margin: 0; cursor: pointer; text-align: left; color: var(--ink); font: inherit;
+  background: #fff; padding: 9px 9px 0;
+  box-shadow: 0 2px 4px rgba(44, 35, 32, .12), 0 10px 22px rgba(44, 35, 32, .14);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.pol::before {               /* 테이프 */
+  content: ''; position: absolute; top: -10px; left: 50%; width: 58px; height: 20px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: rgba(255, 248, 220, .72); box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+.pol:hover, .pol:focus-visible {
+  transform: rotate(0deg) translateY(-4px) scale(1.03); z-index: 2;
+  box-shadow: 0 4px 8px rgba(44, 35, 32, .14), 0 18px 36px rgba(44, 35, 32, .2);
+}
+.pol:focus-visible { outline: 3px solid var(--brick-light); outline-offset: 3px; }
+.pol__photo { position: relative; display: block; aspect-ratio: 1 / 1; background: #e9e3dc; overflow: hidden; }
+.pol__photo img { width: 100%; height: 100%; object-fit: cover; }
+.pol__photo.is-missing::after,
+.lb__photo.is-missing::after {
+  content: '사진을 찾을 수 없습니다'; position: absolute; inset: 0;
+  display: grid; place-items: center; padding: 8px; text-align: center;
+  font-size: 13px; color: var(--ink-2);
+}
+.lb__photo.is-missing { position: relative; min-width: 240px; min-height: 180px; background: #2c2320; }
+.lb__photo.is-missing::after { color: #e9e3dc; }
+.pol__count {
+  position: absolute; right: 6px; bottom: 6px; padding: 0 7px; border-radius: 999px;
+  background: rgba(44, 35, 32, .7); color: #fff; font-size: 13px; line-height: 22px;
+}
+.pol__cap {
+  display: block; padding: 9px 2px 0;
+  font-family: 'Gaegu', var(--font-serif); font-size: 20px; font-weight: 700; line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.pol__meta { display: block; padding: 2px 2px 10px; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.pol__star {
+  position: absolute; top: -12px; right: -10px; z-index: 1;
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #ffe48a, #e8b330); color: #7a4b00;
+  font-size: 20px; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); transform: rotate(14deg);
+}
+.pol--memo { background: #fff4b0; padding: 16px 14px 0; }
+.pol--memo::before { background: rgba(255, 255, 255, .6); }
+.pol__memo {
+  display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: 7.5em; white-space: pre-line; overflow-wrap: anywhere;
+  font-family: 'Gaegu', var(--font-serif); font-size: 19px; line-height: 1.3;
+}
+.pol--memo .pol__cap { border-top: 1px dashed rgba(122, 75, 0, .25); margin-top: 8px; }
+
+/* 조별 기록 */
+.album-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+@media (max-width: 360px) { .album-teams { grid-template-columns: 1fr; } }
+.team-rec {
+  background: var(--paper-2); border-radius: var(--radius); box-shadow: var(--shadow);
+  border-top: 8px solid var(--team, var(--brick)); padding: 14px 16px 16px; min-width: 0;
+}
+.team-rec__head { display: flex; align-items: center; gap: 8px; }
+.team-rec__name { margin: 0; font-family: var(--font-serif); font-size: 20px; overflow-wrap: anywhere; }
+.team-rec__aud { font-size: 13px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; }
+.team-rec__medal { margin-left: auto; font-size: 26px; line-height: 1; }
+.team-rec__who { margin: 4px 0 10px; font-size: 14px; color: var(--ink-2); }
+.team-rec__route { list-style: none; margin: 0; padding: 0; counter-reset: stop; }
+.team-rec__stop {
+  position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px;
+  padding: 6px 0 6px 30px; border-bottom: 1px dashed var(--line); font-size: 14px;
+}
+.team-rec__stop::before {
+  counter-increment: stop; content: counter(stop);
+  position: absolute; left: 0; top: 7px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 13px; font-weight: 700;
+  background: var(--line); color: var(--ink-2);
+}
+.team-rec__stop.is-done::before { background: var(--team, var(--brick)); color: #fff; }
+.team-rec__stop span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.team-rec__total { margin: 10px 0 0; font-weight: 700; }
+.team-rec__score { margin: 4px 0 0; font-size: 14px; color: var(--warn); font-weight: 700; }
+.team-rec__pics { display: flex; flex-wrap: wrap; gap: 14px 10px; margin-top: 16px; padding-top: 6px; }
+.pol--small { width: 92px; padding: 5px 5px 0; }
+.pol--small::before { width: 34px; height: 12px; top: -6px; }
+.pol--small .pol__cap { font-size: 15px; padding: 5px 1px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pol--small .pol__star { width: 24px; height: 24px; font-size: 14px; top: -8px; right: -7px; }
+.pol--small .pol__count { display: none; }
+.team-rec__more { align-self: center; font-size: 14px; color: var(--ink-2); }
+
+/* 일정표 · 바닥글 · 안내 */
+.album-tl {
+  margin-top: 24px; background: var(--paper-2); border-radius: var(--radius-sm); border: 1px solid var(--line);
+  padding: 10px 14px;
+}
+.album-tl summary { cursor: pointer; font-weight: 700; }
+.album-tl ol { list-style: none; margin: 10px 0 0; padding: 0; }
+.album-tl li { display: flex; gap: 10px; padding: 4px 0; font-size: 14px; border-bottom: 1px dashed var(--line); }
+.album-tl small { color: var(--ink-2); font-size: 13px; }
+.album-tl__time { flex: 0 0 auto; min-width: 92px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.album-foot { margin: 20px 0 0; text-align: center; font-size: 13px; color: var(--ink-2); }
+.album-msg { max-width: 420px; margin: 48px auto; text-align: center; background: var(--paper-2); border-radius: var(--radius); padding: 28px 20px; box-shadow: var(--shadow); }
+.album-msg__icon { font-size: 40px; margin: 0; }
+.album-msg__title { font-family: var(--font-serif); font-size: 20px; margin: 8px 0; }
+.album-msg__body { color: var(--ink-2); margin: 0 0 14px; }
+
+/* 크게 보기 */
+body.lb-open { overflow: hidden; }
+.lb {
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column;
+  background: rgba(20, 16, 14, .94); color: #fff;
+}
+.lb__stage {
+  flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center;
+  padding: calc(52px + env(safe-area-inset-top)) 52px 12px;
+}
+.lb__photo { display: flex; max-width: 100%; max-height: 100%; }
+.lb__photo img {
+  max-width: 100%; max-height: calc(100vh - 260px); object-fit: contain;
+  background: #fff; padding: 8px; box-shadow: 0 10px 40px rgba(0, 0, 0, .5);
+}
+.lb__memo {
+  max-width: 560px; max-height: 100%; overflow: auto; background: #fff4b0; color: var(--ink);
+  padding: 22px 20px; white-space: pre-line; overflow-wrap: anywhere;
+  font-family: 'Gaegu', var(--font-serif); font-size: 22px; line-height: 1.35;
+}
+.lb__close, .lb__nav {
+  position: absolute; appearance: none; border: 0; cursor: pointer; color: #fff;
+  background: rgba(255, 255, 255, .14); border-radius: 50%; width: 44px; height: 44px;
+  display: grid; place-items: center; font-size: 22px; line-height: 1;
+}
+.lb__close { top: calc(8px + env(safe-area-inset-top)); right: 8px; }
+.lb__nav { top: 42%; font-size: 30px; }
+.lb__nav--prev { left: 4px; }
+.lb__nav--next { right: 4px; }
+.lb__info {
+  flex: 0 0 auto; max-height: 38vh; overflow: auto;
+  background: var(--paper-2); color: var(--ink);
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+}
+.lb__cap { margin: 0; font-family: 'Gaegu', var(--font-serif); font-size: 22px; font-weight: 700; line-height: 1.2; }
+.lb__star { color: var(--warn); font-family: var(--font-sans); font-size: 15px; }
+.lb__meta { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
+.lb__pos { float: right; font-variant-numeric: tabular-nums; }
+.lb__text { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+
+@media print {
+  .album-page { background: #fff; }
+  .album-page .appbar, .album-filters, .album-switch, .album-tabs, .lb, .album-count { display: none !important; }
+  .album-wall { grid-template-columns: repeat(3, 1fr); }
+  .pol, .team-rec { break-inside: avoid; box-shadow: 0 0 0 1px #ddd; }
+  .album-tl { display: block; }
+}

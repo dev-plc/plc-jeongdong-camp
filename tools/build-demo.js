@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
  * ────────────────────────────────────────────────────────────────
- * build-demo.js · v26 · 2026-11-10
+ * build-demo.js · v27 · 2026-11-28
  * ────────────────────────────────────────────────────────────────
  * 변경 이력 (최근 5건 — 전체는 docs-dev/spec/DECISIONS.md · git log)
+ *  v27   2026-11-28  데모 '보관함' 모드 — 가짜 스냅샷으로 폴라로이드 앨범 (D-092)
  *  v26   2026-11-10  데모 캠티 계정 · 점수 스위치(SCORE_INPUT, 기본 끔)와 같은 권한 · 점수 0~100 · 진행자 역할 (D-090)
  *  v25   2026-11-09  데모 사진 설정도 실제와 같게 — 긴 변 3000·품질 0.9·한 장 2.5MB 목표 (D-089)
  *  v25   2026-11-07  가짜 서버도 다음 지점 도착이면 머물던 지점 완료(AUTO_COMPLETE_PREV) · 스태프 보드 직전 시각·held (D-087)
  *  v25   2026-11-06  가짜 서버도 첫 기록 유지(같거나 앞선 상태면 그대로, held) · 완료 취소는 완료 시각을 지운다 (D-082)
- *  v22.1 2026-10-21  지점 미션을 예시 문구로 — 실제 미션은 공개 데모에 두지 않는다 (D-066)
  *
  * 버전: vN = GAS 배포 번호. vN.k = 서버는 vN 그대로 두고 앱·도구만 고친 k번째.
  *       — 는 버전 기록을 시작하기 전(v12 이전)의 변경.
@@ -51,6 +51,7 @@ const apiJs = read('assets/js/api.js');
 const uiJs = read('assets/js/ui.js');
 const appJs = deferInit(read('assets/js/app.js'), 'participant');
 const adminJs = deferInit(read('assets/js/admin.js'), 'admin');
+const albumJs = deferInit(read('assets/js/album.js'), 'album');
 const markSvg = read('assets/img/mark.svg');
 const faviconSvg = read('assets/img/favicon.svg');
 
@@ -67,7 +68,7 @@ const html = `<!doctype html>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="icon" href="${dataUri(faviconSvg)}" type="image/svg+xml">
 
 <style>
@@ -107,6 +108,7 @@ body { padding-top: var(--demobar-h, 76px); }
   <span class="demobar__group">
     <button type="button" data-mode="participant">참가자 앱</button>
     <button type="button" data-mode="admin">운영 콘솔</button>
+    <button type="button" data-mode="album">보관함</button>
   </span>
   <span class="demobar__label">로그인 계정</span>
   <span class="demobar__group" id="personaGroup">
@@ -137,6 +139,7 @@ body { padding-top: var(--demobar-h, 76px); }
 <nav class="tabbar" id="tabbar" hidden aria-label="주 메뉴"></nav>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="lightbox" class="lb" hidden role="dialog" aria-modal="true" aria-label="크게 보기"></div>
 
 <script>
 /* ============================================================
@@ -759,6 +762,35 @@ body { padding-top: var(--demobar-h, 76px); }
         return Object.assign({}, ja, { isMine: false, canEdit: true });
       }
 
+      // 보관함 (D-092) — 실제는 운영자 메뉴가 만든 스냅샷. 데모는 지금 가짜 데이터로 같은 모양을 만든다.
+      case 'album.get': {
+        if (body.key !== 'DEMO') return { __error: { code: 'FORBIDDEN', message: '닫혔거나 잘못된 보관함 링크입니다.' } };
+        return {
+          v: 1, title: CONFIG.CAMP_NAME, subtitle: CONFIG.CAMP_SUBTITLE, generatedAt: '2026-11-28T10:00:00+09:00',
+          checkpoints: CHECKPOINTS.map(function (c) { return { code: c.code, name: c.name, summary: c.summary }; }),
+          sessions: SESSIONS.filter(function (s) { return s.active; }).map(function (s) {
+            return {
+              label: s.label, date: s.date,
+              timeline: (TIMELINE[s.label] || []).map(function (x) { return { start: x.start, end: x.end, title: x.title, place: x.place }; }),
+              teams: TEAMS.filter(function (t) { return t.session === s.label; }).map(function (t) {
+                return { group: t.group, name: t.name, color: '', audience: t.audience, leaderName: t.leaderName,
+                         leaderRole: t.leaderRole, memberCount: t.memberCount, route: t.route, cells: t.cells };
+              }),
+              journals: journals.filter(function (j) { return j.session === s.label && j.status === '승인'; })
+                .sort(function (a, b) { return a.createdAt < b.createdAt ? -1 : 1; })
+                .map(function (j) {
+                  return { id: j.id, group: j.group, author: j.authorName, checkpoint: j.checkpoint, text: j.text,
+                           createdAt: j.createdAt,
+                           // src 는 데모 전용 — 실제 스냅샷엔 없고 화면이 드라이브 주소를 만든다
+                           photos: j.photos.map(function (p) { return { id: p.id, award: p.award, src: p.url }; }) };
+                })
+            };
+          })
+        };
+      }
+      case 'album.photo':
+        return { __error: { code: 'NOT_FOUND', message: '사진을 찾을 수 없습니다.' } };
+
       case 'admin.fee.board':
         return {
           summary: { 완납: 14, 미납: 4, 면제: 1, 합계: 19, 예상수입: 460000, 수납액: 340000 },
@@ -838,6 +870,9 @@ ${appJs}
 <script>
 ${adminJs}
 </script>
+<script>
+${albumJs}
+</script>
 
 <script>
 /* ---- 데모 셸: 모드/계정 전환 ---- */
@@ -877,12 +912,22 @@ ${adminJs}
     });
   });
 
-  document.getElementById('personaGroup').hidden = (mode === 'admin');
-  bar.querySelector('.demobar__label').hidden = (mode === 'admin');
+  document.getElementById('personaGroup').hidden = (mode !== 'participant');
+  bar.querySelector('.demobar__label').hidden = (mode !== 'participant');
 
   note.textContent = (mode === 'admin')
     ? '운영 콘솔 데모입니다. PIN 은 000000. 실제 데이터는 저장되지 않고 새로고침하면 초기화됩니다.'
-    : '이름·연락처는 아무 값이나 넣어도 들어갑니다(뒷자리는 숫자 4자리). 실제 데이터는 저장되지 않습니다.';
+    : (mode === 'album')
+      ? '보관함 데모 — 가짜 데이터입니다. 실제 보관함은 운영자가 시트 메뉴로 만든 링크(album.html#k=…)로 엽니다.'
+      : '이름·연락처는 아무 값이나 넣어도 들어갑니다(뒷자리는 숫자 4자리). 실제 데이터는 저장되지 않습니다.';
+
+  // 보관함 모드: 탭바 없이 album.js 가 #view 에 그린다. 키는 데모 고정값.
+  if (mode === 'album') {
+    window.APP_CONFIG.ALBUM_KEY = 'DEMO';
+    document.body.classList.add('album-page');
+    document.getElementById('view').className = 'album';
+    document.getElementById('brandSub').textContent = 'PLC 정동 가을캠프 · 보관함';
+  }
 
   // 데모바 높이만큼 본문을 내린다(줄바꿈되는 경우까지 맞춘다).
   function syncBarHeight() {
@@ -892,7 +937,7 @@ ${adminJs}
   window.addEventListener('resize', syncBarHeight);
 
   // 탭바 구성은 모드마다 다르다.
-  var tabs = (mode === 'admin')
+  var tabs = (mode === 'album') ? [] : (mode === 'admin')
     ? [['review', '✅', '일지 검수'], ['notice', '📢', '공지'], ['progress', '🧭', '진행 현황'],
        ['awards', '🏆', '시상'], ['fee', '💳', '회비'], ['settings', '⚙️', '설정']]
     : [['home', '🏛', '홈'], ['course', '🧭', '코스'], ['journal', '📓', '탐험일지'], ['me', '👤', '내 정보']];

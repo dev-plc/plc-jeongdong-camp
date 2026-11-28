@@ -88,7 +88,8 @@ async function withBrowser(body) {
   }
 
   try {
-    await body({ open, errors, base });
+    // browser: 데모가 아닌 페이지(album.html 등)를 직접 여는 스위트용
+    await body({ open, errors, base, browser });
   } finally {
     await browser.close();
     server.close();

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
  * ────────────────────────────────────────────────────────────────
- * check-versions.js · v18 · 2026-09-29
+ * check-versions.js · v27 · 2026-11-28
  * ────────────────────────────────────────────────────────────────
  * 변경 이력 (최근 5건 — 전체는 docs-dev/spec/DECISIONS.md · git log)
+ *  v27   2026-11-28  새 파일 Archive.gs · album.js (D-092)
  *  v18   2026-09-29  .gs 맨 끝 줄의 끝 표시(END_X)도 검사한다 (D-054)
  *  v15   2026-09-26  처음 만듦 — 파일 버전 헤더를 검사한다 (D-049)
  *
@@ -37,10 +38,10 @@ const ROOT = path.join(__dirname, '..');
 
 /** 헤더를 달아야 하는 파일. 새 파일을 만들면 여기에 더한다. */
 const FILES = [
-  'gas/Auth.gs', 'gas/Code.gs', 'gas/Journal.gs', 'gas/MasterSync.gs',
+  'gas/Archive.gs', 'gas/Auth.gs', 'gas/Code.gs', 'gas/Journal.gs', 'gas/MasterSync.gs',
   'gas/Mirror.gs', 'gas/Setup.gs', 'gas/Sheets.gs',
   'docs/assets/js/config.js', 'docs/assets/js/api.js', 'docs/assets/js/ui.js',
-  'docs/assets/js/app.js', 'docs/assets/js/admin.js',
+  'docs/assets/js/app.js', 'docs/assets/js/admin.js', 'docs/assets/js/album.js',
   'docs/assets/css/app.css',
   'tools/build-demo.js', 'tools/stamp-assets.js', 'tools/check-versions.js'
 ];
