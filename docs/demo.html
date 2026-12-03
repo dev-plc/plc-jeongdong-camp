@@ -15,14 +15,14 @@
 <style>
 /*
    ────────────────────────────────────────────────────────────────
-    app.css · v27 · 2026-11-28
+    app.css · v27.1 · 2026-12-03
    ────────────────────────────────────────────────────────────────
     변경 이력 (최근 5건 — 전체는 docs-dev/spec/DECISIONS.md · git log)
+     v27.1 2026-12-03  보관함 "★ 수상만" 체크 모양 삭제 (D-092)
      v27   2026-11-28  캠프 보관함 — 폴라로이드 사진 벽·조별 기록·크게 보기 (D-092)
      v26   2026-11-10  지점 점수 칸(0~100)·⭐ 표시 (D-090)
      v25   2026-11-07  표로 보기: 머리 고정 · 조 칸 두 줄 · 상태와 시각 한 줄 (D-088)
      v25   2026-11-07  일지 검수 체크해서 골라 승인 (D-083) · 소식 없는 조 이름 단추·스크롤 (D-084) · 완료 대기 안내 (D-085)
-     v23.9 2026-10-31  지점 칸 넷이 한 줄, 안 되면 둘씩 · 이름이 가운데서 안 갈라지게 (D-077)
 
     버전: vN = GAS 배포 번호. vN.k = 서버는 vN 그대로 두고 앱·도구만 고친 k번째.
           — 는 버전 기록을 시작하기 전(v12 이전)의 변경.
@@ -926,8 +926,6 @@ body.is-present .view { max-width: 1100px; }
   font: inherit; font-size: 15px; color: var(--ink); max-width: 46vw;
   border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: #fff; min-height: 38px;
 }
-.album-check { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: var(--warn); }
-.album-check input { width: 20px; height: 20px; accent-color: var(--warn); }
 .album-count { margin: 4px 2px 16px; font-size: 14px; color: var(--ink-2); }
 .album-empty { padding: 32px 8px; text-align: center; color: var(--ink-2); }
 
@@ -6592,9 +6590,10 @@ window.APP_CONFIG = {
 <script>
 /**
  * ────────────────────────────────────────────────────────────────
- * album.js · v27 · 2026-11-28
+ * album.js · v27.1 · 2026-12-03
  * ────────────────────────────────────────────────────────────────
  * 변경 이력 (최근 5건 — 전체는 docs-dev/spec/DECISIONS.md · git log)
+ *  v27.1 2026-12-03  사진 벽 "★ 수상만" 거르기를 뺐다(운영자 요청) — ★ 스티커는 그대로 (D-092)
  *  v27   2026-11-28  캠프 보관함 — 폴라로이드 사진 벽 · 조별 기록 · 크게 보기 · 사진 대체 경로 (D-092)
  *
  * 버전: vN = GAS 배포 번호. vN.k = 서버는 vN 그대로 두고 앱·도구만 고친 k번째.
@@ -6626,7 +6625,6 @@ window.APP_CONFIG = {
     view: 'wall',       // 'wall' | 'teams'
     group: '',
     cp: '',
-    star: false,
     lb: null            // { list, index, opener }
   };
 
@@ -6755,7 +6753,6 @@ window.APP_CONFIG = {
     return items().filter(function (it) {
       if (state.group && it.group !== state.group) return false;
       if (state.cp && it.cp !== state.cp) return false;
-      if (state.star && !it.award) return false;
       return true;
     });
   }
@@ -6879,7 +6876,6 @@ window.APP_CONFIG = {
           return '<option value="' + esc(c) + '"' + (c === state.cp ? ' selected' : '') + '>' + esc(cpName(c)) + '</option>';
         }).join('') +
       '</select></label>' +
-      '<label class="album-check"><input type="checkbox" data-filter="star"' + (state.star ? ' checked' : '') + '> ★ 수상만</label>' +
     '</section>';
   }
 
@@ -7065,7 +7061,7 @@ window.APP_CONFIG = {
     }
     if ((b = t.closest('[data-session]'))) {
       state.session = Number(b.getAttribute('data-session'));
-      state.group = ''; state.cp = ''; state.star = false;
+      state.group = ''; state.cp = '';
       paint();
       return;
     }
@@ -7080,8 +7076,7 @@ window.APP_CONFIG = {
   function onChange(e) {
     var f = e.target.getAttribute && e.target.getAttribute('data-filter');
     if (!f) return;
-    if (f === 'star') state.star = e.target.checked;
-    else state[f] = e.target.value;
+    state[f] = e.target.value;
     paint();
   }
 

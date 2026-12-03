@@ -33,6 +33,7 @@ PLC 정동 가을캠프 "신앙탐험대" 현장 앱. 설계 결정은 `docs-dev
 
 **현재 배포**: GAS 배포 **26번** = 코드 **v26** (2026-11-13 운영자 확인 — health `Sheets` v26, `초기 세팅 실행` 완료(Config `SCORE_INPUT = OFF` 생김). `.gs` 넷 Code·Sheets·Auth·Setup v26, 나머지 그대로: Mirror v23, Journal v22, MasterSync v18).
 **v27 (배포 대기, `.gs` 셋: Archive 396(새 파일) · Code 1242 · Setup 971줄)** = 캠프 보관함 — 시트 메뉴 `📸 보관함 링크 만들기·새로 고침`/`끊기` → 스냅샷(사진 폴더 JSON) + 키, 공개 액션 `album.get`·`album.photo`(스냅샷에 든 사진만), 화면 `docs/album.html#k=키`(폴라로이드 사진 벽·조별 기록)(D-092). 승인 일지만 · 작성자/진행자 이름만 · 연락처·조원 명단 없음. 앱 `album.js`(새)·`app.css`·`build-demo.js`·`stamp-assets.js`·`check-versions.js` v27 — 서버 없으면 "닫힌 보관함" 만. DEPLOY 1-6-12.
+앱 `album.js`·`app.css` v27.1 (12/03) = 보관함 사진 벽 "★ 수상만" 거르기 뺌(운영자 요청, ★ 스티커는 그대로, D-092). 서버 무관.
 11/13 로그인 전부 TIMEOUT 은 **원인 미확정**(시트 접근이 멈춤, Supabase 무관, D-091). 점검 순서는 DEPLOY §5 "로그인이 안 될 때".
 **v26 (26번, `.gs` 넷: Code 1237 · Sheets 825 · Auth 577 · Setup 968줄)** = 지점 점수(0~100) 스위치 `SCORE_INPUT`(기본 OFF — 켜기 전엔 화면 그대로) + 명단 역할 '캠티'(조 있으면 진행자·점수, 진행자 표시 캠티 우선)(D-090). 앱 `app.js`·`ui.js`·`admin.js`·`api.js`·`app.css`·`build-demo.js` v26. DEPLOY 1-6-11.
 🔴 **실제 시트의 `역할` 열에는 행정팀 드롭다운이 걸려 있어 초기 세팅이 못 덮어쓴다**(11/13 결과 창 "못 넣은 열 5개" 에 `역할`). `마스터` 탭 `역할` 드롭다운에 `캠티` 를 **손으로 더해야** 명단에 적을 수 있다 → 그 뒤 캠티 명단 → `미러 지금 갱신`. 새 역할 값을 들일 때마다 같다.
