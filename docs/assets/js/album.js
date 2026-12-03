@@ -1,8 +1,9 @@
 /**
  * ────────────────────────────────────────────────────────────────
- * album.js · v27 · 2026-11-28
+ * album.js · v27.1 · 2026-12-03
  * ────────────────────────────────────────────────────────────────
  * 변경 이력 (최근 5건 — 전체는 docs-dev/spec/DECISIONS.md · git log)
+ *  v27.1 2026-12-03  사진 벽 "★ 수상만" 거르기를 뺐다(운영자 요청) — ★ 스티커는 그대로 (D-092)
  *  v27   2026-11-28  캠프 보관함 — 폴라로이드 사진 벽 · 조별 기록 · 크게 보기 · 사진 대체 경로 (D-092)
  *
  * 버전: vN = GAS 배포 번호. vN.k = 서버는 vN 그대로 두고 앱·도구만 고친 k번째.
@@ -34,7 +35,6 @@
     view: 'wall',       // 'wall' | 'teams'
     group: '',
     cp: '',
-    star: false,
     lb: null            // { list, index, opener }
   };
 
@@ -163,7 +163,6 @@
     return items().filter(function (it) {
       if (state.group && it.group !== state.group) return false;
       if (state.cp && it.cp !== state.cp) return false;
-      if (state.star && !it.award) return false;
       return true;
     });
   }
@@ -287,7 +286,6 @@
           return '<option value="' + esc(c) + '"' + (c === state.cp ? ' selected' : '') + '>' + esc(cpName(c)) + '</option>';
         }).join('') +
       '</select></label>' +
-      '<label class="album-check"><input type="checkbox" data-filter="star"' + (state.star ? ' checked' : '') + '> ★ 수상만</label>' +
     '</section>';
   }
 
@@ -473,7 +471,7 @@
     }
     if ((b = t.closest('[data-session]'))) {
       state.session = Number(b.getAttribute('data-session'));
-      state.group = ''; state.cp = ''; state.star = false;
+      state.group = ''; state.cp = '';
       paint();
       return;
     }
@@ -488,8 +486,7 @@
   function onChange(e) {
     var f = e.target.getAttribute && e.target.getAttribute('data-filter');
     if (!f) return;
-    if (f === 'star') state.star = e.target.checked;
-    else state[f] = e.target.value;
+    state[f] = e.target.value;
     paint();
   }
 

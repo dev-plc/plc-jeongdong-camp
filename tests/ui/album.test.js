@@ -188,9 +188,10 @@ withBrowser(async ({ errors, base, browser, open }) => {
   ok('2조만', (await texts(page, '.album-wall .pol__cap')).every(t => t.startsWith('2조 정동 · ')) && (await count(page, '.album-wall .pol')) === 3,
     await texts(page, '.album-wall .pol__cap'));
   await page.selectOption('select[data-filter="group"]', '');
-  await page.check('input[data-filter="star"]');
-  ok('★ 수상만 → 둘', (await count(page, '.album-wall .pol')) === 2 && (await count(page, '.album-wall .pol__star')) === 2);
-  await page.uncheck('input[data-filter="star"]');
+  // "★ 수상만" 거르기는 뺐다(12/03 운영자 요청). ★ 스티커·크게 보기 "★ 수상작" 은 그대로(위·아래에서 본다).
+  ok('거르기는 조·지점 둘뿐 — "수상만" 체크가 없다',
+    !(await page.$('input[data-filter="star"]')) && !/수상만/.test(await page.textContent('.album-filters')) &&
+    (await count(page, '.album-filters [data-filter]')) === 2, await page.textContent('.album-filters'));
   await page.selectOption('select[data-filter="cp"]', FX.A[0]);
   ok('지점 거르기', (await texts(page, '.album-wall .pol__cap')).every(t => t.endsWith(FX.cpNames[FX.A[0]])));
   await page.selectOption('select[data-filter="cp"]', '');
